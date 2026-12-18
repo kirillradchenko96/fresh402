@@ -25,6 +25,20 @@ test('legacy and newer handshake list tools without product calls',async()=>{
 test('negotiated version, not requested version, is used for subsequent requests',async()=>{
  const f=fixture('2025-11-25',{sse:true});const r=await probeLegacyMcp(origin,'2025-06-18',f);assert.equal(r.ok,true);assert.equal(r.negotiated,'2025-11-25');assert.equal(f.seen[0].requested,'2025-06-18');assert.equal(f.seen[2].version,'2025-11-25');
 });
+test('optional copied envelope uses the negotiated legacy version and never calls a tool',async()=>{
+ const f=fixture('2025-11-25');
+ const r=await probeLegacyMcp(origin,'2025-06-18',{legacyEnvelope:true,fetcher:async(url,init)=>{
+  const b=JSON.parse(init.body);
+  if(b.method!=='initialize'){
+   assert.equal(b.params._meta['io.modelcontextprotocol/protocolVersion'],'2025-11-25');
+   assert.equal(new Headers(init.headers).get('mcp-protocol-version'),'2025-11-25');
+   assert.equal(new Headers(init.headers).get('mcp-method'),b.method);
+  }else assert.equal(b.params?._meta,undefined);
+  return f.fetcher(url,init);
+ }});
+ assert.equal(r.ok,true);
+ assert.deepEqual(f.seen.map(s=>s.method),['initialize','notifications/initialized','tools/list']);
+});
 test('a 400 after initialize is not a successful handshake; stop immediately',async()=>{
  const f=fixture('2025-06-18',{reject:true});const r=await probeLegacyMcp(origin,'2025-06-18',f);assert.equal(r.ok,false);assert.equal(r.reason,'http_rejection');assert.equal(r.steps.at(-1).httpStatus,400);assert.equal(f.seen.length,2);
 });

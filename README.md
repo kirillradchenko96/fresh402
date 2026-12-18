@@ -57,7 +57,7 @@ After uncertain delivery, recover the original input, operation key and payment 
 
 ## Source SDK and documentation
 
-The compiled prerelease [fresh402-sdk@0.7.0](https://www.npmjs.com/package/fresh402-sdk/v/0.7.0) is published under MIT for the public client SDK only. Install explicitly with `npm install fresh402-sdk@0.7.0` or select `@next`; `latest` remains `0.4.0-rc.1`. Version 0.5.0-rc.1 adds four server workflow bindings, exact tariff-5 quotes and original-operation recovery alongside seven-service prepaid execution. Node 24+, ESM, declarations, zero runtime dependencies; no automatic wallet/signing or spending. The separately versioned source-client compatibility version remains 0.3.6. [Package guide](docs/SDK_PACKAGE.md).
+The compiled prerelease [fresh402-sdk@0.7.1-rc.1](https://www.npmjs.com/package/fresh402-sdk/v/0.7.1-rc.1) is published under MIT for the public client SDK only. Install explicitly with `npm install fresh402-sdk@0.7.1-rc.1` or select `@next`; `latest` remains `0.4.0-rc.1`. Version 0.5.0-rc.1 adds four server workflow bindings, exact tariff-5 quotes and original-operation recovery alongside seven-service prepaid execution. Node 24+, ESM, declarations, zero runtime dependencies; no automatic wallet/signing or spending. The separately versioned source-client compatibility version remains 0.3.6. [Package guide](docs/SDK_PACKAGE.md).
 
 [Documentation index](docs/README.md) · [API](docs/API.md) · [MCP](docs/MCP.md) · [Examples](examples/README.md) · [Version relationships](docs/VERSIONS.md) · [Changelog](CHANGELOG.md) · [Website](https://fresh402.com/docs).
 

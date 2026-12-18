@@ -16,14 +16,17 @@ async function readEnvelope(response){
 }
 
 /** Manual, nonpaying legacy handshake probe. No product calls or credentials. */
-export async function probeLegacyMcp(origin,requested,{fetcher=fetch}={}){
+export async function probeLegacyMcp(origin,requested,{fetcher=fetch,legacyEnvelope=false}={}){
  if(!versions.includes(requested))throw Error('unsupported_probe_version');
  const u=new URL(origin);if(u.protocol!=='https:'||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw Error('explicit_https_origin_required');
  const result={requested,negotiated:null,steps:[],ok:false};
  let session;
  async function send(method,id,params,version){
   const headers={'content-type':'application/json',accept:'application/json, text/event-stream','x-fresh402-purpose':'probe'};
-  if(version)headers['mcp-protocol-version']=version;
+  if(version){
+   headers['mcp-protocol-version']=version;
+   if(legacyEnvelope)headers['mcp-method']=method;
+  }
   if(session)headers['mcp-session-id']=session;
   const body={jsonrpc:'2.0',method,...(id===undefined?{}:{id}),...(params?{params}:{})};
   const r=await fetcher(u.origin+'/mcp',{method:'POST',headers,body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(10000)});
@@ -37,15 +40,21 @@ export async function probeLegacyMcp(origin,requested,{fetcher=fetch}={}){
   const init=await send('initialize',1,{protocolVersion:requested,capabilities:{},clientInfo:{name:'fresh402-legacy-probe',version:'1.0.0'}});
   result.negotiated=typeof init.protocolVersion==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(init.protocolVersion)?init.protocolVersion:null;
   if(!versions.includes(result.negotiated)){result.reason='negotiated_version_outside_probe_scope';return result;}
-  await send('notifications/initialized',undefined,undefined,result.negotiated);
-  const list=await send('tools/list',2,undefined,result.negotiated);
+  const params=legacyEnvelope?{_meta:{
+   'io.modelcontextprotocol/protocolVersion':result.negotiated,
+   'io.modelcontextprotocol/clientInfo':{name:'fresh402-legacy-probe',version:'1.0.0'},
+   'io.modelcontextprotocol/clientCapabilities':{},
+  }}:undefined;
+  await send('notifications/initialized',undefined,params,result.negotiated);
+  const list=await send('tools/list',2,params,result.negotiated);
   if(!Array.isArray(list.tools)||!list.tools.some(t=>t?.name==='fresh402_check'))throw Error('expected_tool_missing');
   result.toolCount=list.tools.length;result.ok=true;return result;
  }catch(e){result.reason=['http_rejection','rpc_rejection','notification_not_accepted','expected_tool_missing','response_too_large','missing_rpc_response','missing_body'].includes(e?.message)?e.message:'transport_or_invalid_response';return result;}
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const origin=process.argv[2];if(!origin||process.argv[3])throw Error('Usage: node scripts/mcp-legacy-probe.mjs https://your-approved-origin');
- const results=[];for(const version of versions)results.push(await probeLegacyMcp(origin,version));
+ const origin=process.argv[2],profile=process.argv[3];
+ if(!origin||profile&&profile!=='--legacy-envelope'||process.argv[4])throw Error('Usage: node scripts/mcp-legacy-probe.mjs https://your-approved-origin [--legacy-envelope]');
+ const results=[];for(const version of versions)results.push(await probeLegacyMcp(origin,version,{legacyEnvelope:profile==='--legacy-envelope'}));
  console.log(JSON.stringify(results,null,2));if(results.some(r=>!r.ok))process.exitCode=1;
 }

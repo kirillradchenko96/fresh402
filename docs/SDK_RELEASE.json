@@ -1,11 +1,11 @@
 {
   "name": "fresh402-sdk",
-  "version": "0.7.0",
+  "version": "0.7.1-rc.1",
   "source_sdk_version": "0.3.6",
   "license": "MIT",
   "scope": "MIT public client files and accompanying package documentation only",
-  "integrity": "sha512-sELD9iv1HjYKsHLxkWy1l82TKo3KvRP9K2lYRotVHdt1w81vyg09/VsOqfKMYH1vWmPi1XWywE/9rdVGbI0y8w==",
-  "tarball_sha256": "cbecdbd0c0c5e7a585c4ab0de80df0ff248034e912ad52fea6c45bbe12c4b5ef",
+  "integrity": "sha512-JEyz6T3qLOlCVIPoi80PUb1wBArAMv7Mgan80ZdWOVRq4lNOPMyxpesAR2GSTKoMDovgAI5P6oKNz2hODeR4dQ==",
+  "tarball_sha256": "ef2a9139adca289c172dc8e23087ed571f5fa73ff05d71285617f75351683122",
   "registry": "https://registry.npmjs.org/",
   "node": ">=24",
   "format": "ESM",
@@ -18,9 +18,9 @@
   "dist_tag": "next",
   "dist_tags_at_verification": {
     "latest": "0.4.0-rc.1",
-    "next": "0.7.0"
+    "next": "0.7.1-rc.1"
   },
-  "verified_at": "2026-11-25T21:42:34.205Z",
+  "verified_at": "2026-12-18T02:58:42.540Z",
   "public_registry_acceptance": {
     "clean_install": true,
     "discovery_tools": 12,

@@ -21,6 +21,8 @@ Send JSON-RPC POST requests with `Content-Type: application/json` and `Accept: a
 
 Inspect the negotiated protocol version and `serverInfo.version`. The official MCP TypeScript SDK handshake and discovery were verified against the hosted service. Use the MCP client's normal initialization and notification sequence.
 
+For a legacy Streamable HTTP client, send the protocol version returned by `initialize` in `MCP-Protocol-Version` on subsequent HTTP requests, rather than assuming the requested version was accepted. If the server returns a session ID, preserve it. To diagnose handshake compatibility without spending or invoking tools, run `node scripts/mcp-legacy-probe.mjs https://api.fresh402.com` only when authorized to probe that origin. The manual probe compares the 2025-06-18 and 2025-11-25 initialization sequences, including notification and discovery, and stops on a failed or out-of-scope negotiation. It does not assert support for either version in production.
+
 ```json
 {"jsonrpc":"2.0","id":2,"method":"tools/list"}
 ```

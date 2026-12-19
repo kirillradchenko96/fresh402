@@ -124,9 +124,9 @@ Supply one to eight conditions. Malformed conditions return an input error. A va
 
 ```json
 {
-  "url": "https://registry.npmjs.org/fresh402-sdk/0.7.0",
+  "url": "https://registry.npmjs.org/fresh402-sdk/0.7.1-rc.1",
   "conditions": [
-    {"id": "expected_version", "fact": "website:/version", "type": "text", "operator": "equals", "expected": "0.7.0"}
+    {"id": "expected_version", "fact": "website:/version", "type": "text", "operator": "equals", "expected": "0.7.1-rc.1"}
   ]
 }
 ```

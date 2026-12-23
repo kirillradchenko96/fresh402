@@ -229,6 +229,10 @@ POST `/v1/agent-feedback` accepts voluntary enums: task website_change/api_upgra
 
 ## Bounded structured evidence update
 
+For normalized JSON, Smart Diff accepts one to eight unique `focus_paths` as JSON Pointers. It separates a missing value from JSON null, and an unsupported comparison from a verified unchanged value. Register a compatible source and use the actual returned watch ID. OpenAPI Contract Diff accepts `group_shared_references: true` to link repeated directional findings to the same local declaration while preserving the original findings and verdict.
+
+Wallet Watch accepts `include_activity_summary: true` for exact per-token inbound, outbound, net and self-transfer raw amounts over the completed provider-reported page. Amounts stay in each token's own units. The result names its covered range, evidence quality and event references. The optional field does not extend the selected scope or the four-block commercial page. See the [runnable unpaid examples](SERVER_WORKFLOWS.md#first-use-with-an-unpaid-quote).
+
 See [structured records, Release Guardian, record identity and portable observation context](DEEP_CAPABILITIES.md) for exact optional inputs, limits, CI semantics and original recovery boundaries. The existing tool identities and tariffs are unchanged.
 
 Website Change, On-chain Brief and Cross-domain Evidence accept optional typed `conditions`. API Review accepts `consumer_operations` with supplied contract pairs. See [input, evidence pointers and outcomes](SERVER_WORKFLOWS.md#evidence-linked-decisions).

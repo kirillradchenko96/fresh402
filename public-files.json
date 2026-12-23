@@ -144,6 +144,8 @@
   "scripts/check-public-docs.test.mjs",
   "scripts/commercial-copy.mjs",
   "scripts/commercial-copy.test.mjs",
+  "scripts/first-use-quote.mjs",
+  "scripts/first-use-quote.test.mjs",
   "scripts/mcp-legacy-probe.mjs",
   "scripts/mcp-legacy-probe.test.mjs",
   "scripts/pack-sdk.mjs",

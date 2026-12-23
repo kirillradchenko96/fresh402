@@ -3,13 +3,13 @@
     "schema": "fresh402-release-definition-v1",
     "product_version": "3.1.0",
     "mcp_server_version": "3.1.0",
-    "api_contract_revision": "2026-11-25.1",
+    "api_contract_revision": "2026-12-17.1",
     "tool_catalog_revision": "12-tools-evidence-provenance-v1-website-coverage-v1-openapi-rules5-decisions1",
     "registry_metadata_version": "3.1.4",
     "sdk": {
-      "recommended": "0.7.0",
+      "recommended": "0.7.1-rc.1",
       "channel": "next",
-      "prerelease": false,
+      "prerelease": true,
       "source_compatibility_version": "0.3.6",
       "node": ">=24",
       "module": "ESM"
@@ -27,9 +27,9 @@
     "canonical_origin": "https://api.fresh402.com",
     "legacy_origin": "https://fresh402.kirilllabs.workers.dev",
     "documentation_url": "https://github.com/kirillradchenko96/fresh402",
-    "source_commit": "cb85709b96ced3743d7d093693a8e91f09d61c2a",
-    "worker_version": "dcbe4403-59e4-4ff0-94f0-95cde89a6fdd",
-    "build_timestamp": "2026-11-25T21:39:41.593049Z",
+    "source_commit": "6d8252f8f7f694aee01d8de941773a3352eff5c3",
+    "worker_version": "6aa9ab9e-d5b4-4ba0-95c5-f067b57fbde1",
+    "build_timestamp": "2026-12-23T19:30:45.601589Z",
     "capability_policy": "Live feature flags and exact unpaid requirements are authoritative; the release definition does not enable a payment method or grant capacity."
   },
   "x-payment-networks": [
@@ -4147,6 +4147,18 @@
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "type": "object",
                 "properties": {
+                  "focus_paths": {
+                    "description": "Compare one to eight unique normalized JSON scalar fields by absolute pointer. Array positions are literal. Omit for the standard diff.",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 128,
+                      "pattern": "^(?:\\/(?:[^~]|~[01])*)?$",
+                      "description": "RFC 6901 JSON Pointer, up to 128 characters and 16 segments. Use an empty string to select the root."
+                    }
+                  },
                   "watch_id": {
                     "type": "string",
                     "pattern": "^w_[a-f0-9]{32}$",
@@ -4461,6 +4473,18 @@
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "type": "object",
                 "properties": {
+                  "focus_paths": {
+                    "description": "Compare one to eight unique normalized JSON scalar fields by absolute pointer. Array positions are literal. Omit for the standard diff.",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 128,
+                      "pattern": "^(?:\\/(?:[^~]|~[01])*)?$",
+                      "description": "RFC 6901 JSON Pointer, up to 128 characters and 16 segments. Use an empty string to select the root."
+                    }
+                  },
                   "watch_id": {
                     "type": "string",
                     "pattern": "^w_[a-f0-9]{32}$",
@@ -4852,6 +4876,10 @@
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "type": "object",
                 "properties": {
+                  "group_shared_references": {
+                    "description": "Group repeated directional findings from the same local declaration. Individual findings and the compatibility verdict are retained.",
+                    "type": "boolean"
+                  },
                   "watch_id": {
                     "description": "Existing watch ID: 'w_' plus 32 lowercase hexadecimal characters. Required unless contracts is supplied; these inputs are exclusive. Obtain it with free Register using the public JSON OpenAPI 3.0/3.1 URL and no selector or ignore rules. Reuses the saved URL. No URL override, YAML or scoped/filtered watches.",
                     "type": "string",
@@ -5202,6 +5230,10 @@
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "type": "object",
                 "properties": {
+                  "group_shared_references": {
+                    "description": "Group repeated directional findings from the same local declaration. Individual findings and the compatibility verdict are retained.",
+                    "type": "boolean"
+                  },
                   "watch_id": {
                     "description": "Existing watch ID: 'w_' plus 32 lowercase hexadecimal characters. Required unless contracts is supplied; these inputs are exclusive. Obtain it with free Register using the public JSON OpenAPI 3.0/3.1 URL and no selector or ignore rules. Reuses the saved URL. No URL override, YAML or scoped/filtered watches.",
                     "type": "string",
@@ -6663,6 +6695,10 @@
                     "type": "string",
                     "const": "finalized"
                   },
+                  "include_activity_summary": {
+                    "description": "Include exact selected-token totals and event references for this completed page.",
+                    "type": "boolean"
+                  },
                   "address": {
                     "description": "20-byte Ethereum address; lowercase/uppercase accepted, mixed case must have a valid EIP-55 checksum. Normalized to checksummed form.",
                     "type": "string",
@@ -6997,6 +7033,10 @@
                     "description": "Finalized only. Every state read pins the selected block hash with requireCanonical:true; no latest/number fallback.",
                     "type": "string",
                     "const": "finalized"
+                  },
+                  "include_activity_summary": {
+                    "description": "Include exact selected-token totals and event references for this completed page.",
+                    "type": "boolean"
                   },
                   "address": {
                     "description": "20-byte Ethereum address; lowercase/uppercase accepted, mixed case must have a valid EIP-55 checksum. Normalized to checksummed form.",
@@ -8331,7 +8371,7 @@
       "post": {
         "operationId": "fresh402_website_change_intelligence",
         "summary": "Observe static HTTPS HTML, text or JSON and compare owned state. For supported JSON, test typed fields, thresholds or change since a prior observation and return evidence-linked pass/fail/unknown. Seven-day saved state or an eligible private portable snapshot. No polling or browser rendering. Optional conditions return evidence-linked pass/fail/unknown for exact scalar assertions. Missing or unsupported evidence yields unknown. A first URL use seeds state. Compatible source_watch_id instead adopts retained public Register evidence for a real comparison. For continuation, later observations use returned owned observation_id. State expires seven days from creation. Private source context exported with export_snapshot has a 30-day observation lifetime and is scoped to the same principal, workflow, environment and source. One fixed workflow charge of 0.005 USDC via enabled x402 v2 or MPP, or 2 eligible credits using tariff 5 and max_credits. An unpaid call quotes only. Choose inputs before authorization. Save the exact input, proof and recovery token privately. Exact replay returns the retained result with no fresh work or extra charge. No free trial or automatic paid fallback.",
-        "description": "Observe static HTTPS HTML, text or JSON and compare owned state. For supported JSON, test typed fields, thresholds or change since a prior observation and return evidence-linked pass/fail/unknown. Seven-day saved state or an eligible private portable snapshot. No polling or browser rendering. The same fixed x402 service price may also be paid in native Circle USDC on Solana Mainnet (solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp), when advertised by the unpaid challenge. Explicitly select one accepted network and pin its mint, merchant, amount and sponsored fee payer before signing. Solana payers need no Base wallet; Standalone native Solana MPP solana/charge is also advertised; its client pays a separately authorized SOL network fee, with no server fee sponsorship. Prepaid MPP funding remains Base-only. Payment network does not change the observed chain: blockchain products still inspect finalized Base. Solana delivery requires finalized matching USDC evidence. Persist the original network, resource, input, proof and private recovery capability; never switch networks or authorize a replacement after uncertainty.",
+        "description": "Compare one static website against a saved baseline. Optional keyed JSON evidence applies exact thresholds within the observed scope. The same fixed x402 service price may also be paid in native Circle USDC on Solana Mainnet (solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp), when advertised by the unpaid challenge. Explicitly select one accepted network and pin its mint, merchant, amount and sponsored fee payer before signing. Solana payers need no Base wallet; Standalone native Solana MPP solana/charge is also advertised; its client pays a separately authorized SOL network fee, with no server fee sponsorship. Prepaid MPP funding remains Base-only. Payment network does not change the observed chain: blockchain products still inspect finalized Base. Solana delivery requires finalized matching USDC evidence. Persist the original network, resource, input, proof and private recovery capability; never switch networks or authorize a replacement after uncertainty.",
         "tags": [
           "website_change_intelligence"
         ],
@@ -8370,7 +8410,7 @@
             {
               "amount": "5000",
               "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "description": "Observe static HTTPS HTML, text or JSON and compare owned state. For supported JSON, test typed fields, thresholds or change since a prior observation and return evidence-linked pass/fail/unknown. Seven-day saved state or an eligible private portable snapshot. No polling or browser rendering.",
+              "description": "Compare one static website against a saved baseline. Optional keyed JSON evidence applies exact thresholds within the observed scope.",
               "intent": "charge",
               "method": "evm"
             },
@@ -8518,6 +8558,72 @@
                   "export_snapshot": {
                     "description": "Optional, default false. Request a caller-retained integrity-protected snapshot of this operation's new source observation, within the existing paid workflow price. Supported only for Website Change Intelligence and stored-source API Compatibility Review. At most32,768 payload bytes/44,000 token characters; oversized evidence reports omitted_size without corrupting the main result. Expires30days after observation; seven-day server state and original financial recovery do not extend. Keep the token private.",
                     "type": "boolean"
+                  },
+                  "record_threshold": {
+                    "type": "object",
+                    "properties": {
+                      "array": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "pattern": "^(?:\\/(?:[^~]|~[01])*)?$"
+                      },
+                      "key": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "pattern": "^(?:\\/(?:[^~]|~[01])*)?$"
+                      },
+                      "id": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        ]
+                      },
+                      "field": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "pattern": "^(?:\\/(?:[^~]|~[01])*)?$"
+                      },
+                      "threshold": {
+                        "type": "string",
+                        "pattern": "^-?(?:0|[1-9][0-9]{0,77})(?:\\.[0-9]{1,18})?$"
+                      },
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "at_or_below",
+                          "crossed_at_or_below",
+                          "crossed_above"
+                        ]
+                      },
+                      "unit_path": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "pattern": "^(?:\\/(?:[^~]|~[01])*)?$"
+                      },
+                      "unit": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 32
+                      }
+                    },
+                    "required": [
+                      "array",
+                      "key",
+                      "id",
+                      "field",
+                      "threshold",
+                      "mode"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Choose one JSON record by stable identity. Compare an exact decimal field, optionally across observations."
                   },
                   "json_array_keys": {
                     "description": "Optional per-comparison JSON array identity rules, same bounds as Smart Diff. JSON source only; duplicate/missing keys fail explicitly. Does not change stored source normalization or hashes. Persist the exact request for financial recovery.",
@@ -9104,6 +9210,72 @@
                   "export_snapshot": {
                     "description": "Optional, default false. Request a caller-retained integrity-protected snapshot of this operation's new source observation, within the existing paid workflow price. Supported only for Website Change Intelligence and stored-source API Compatibility Review. At most32,768 payload bytes/44,000 token characters; oversized evidence reports omitted_size without corrupting the main result. Expires30days after observation; seven-day server state and original financial recovery do not extend. Keep the token private.",
                     "type": "boolean"
+                  },
+                  "record_threshold": {
+                    "type": "object",
+                    "properties": {
+                      "array": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "pattern": "^(?:\\/(?:[^~]|~[01])*)?$"
+                      },
+                      "key": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "pattern": "^(?:\\/(?:[^~]|~[01])*)?$"
+                      },
+                      "id": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        ]
+                      },
+                      "field": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "pattern": "^(?:\\/(?:[^~]|~[01])*)?$"
+                      },
+                      "threshold": {
+                        "type": "string",
+                        "pattern": "^-?(?:0|[1-9][0-9]{0,77})(?:\\.[0-9]{1,18})?$"
+                      },
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "at_or_below",
+                          "crossed_at_or_below",
+                          "crossed_above"
+                        ]
+                      },
+                      "unit_path": {
+                        "type": "string",
+                        "maxLength": 128,
+                        "pattern": "^(?:\\/(?:[^~]|~[01])*)?$"
+                      },
+                      "unit": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 32
+                      }
+                    },
+                    "required": [
+                      "array",
+                      "key",
+                      "id",
+                      "field",
+                      "threshold",
+                      "mode"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Choose one JSON record by stable identity. Compare an exact decimal field, optionally across observations."
                   },
                   "json_array_keys": {
                     "description": "Optional per-comparison JSON array identity rules, same bounds as Smart Diff. JSON source only; duplicate/missing keys fail explicitly. Does not change stored source normalization or hashes. Persist the exact request for financial recovery.",
@@ -9968,7 +10140,7 @@
                       "pattern": "^(?:GET|PUT|POST|DELETE|OPTIONS|HEAD|PATCH|TRACE) \\/[^?#\\s]{0,127}$"
                     },
                     "uniqueItems": true,
-                    "description": "Optional for supplied contracts only. List 1–8 exact uppercase method plus space plus declared path identities, such as GET /items/{id}. The scoped assessment leaves the global verdict and CI exit code intact."
+                    "description": "For a supplied pair or compatible saved JSON observations. List 1–8 exact uppercase method plus space plus declared path identities, such as GET /items/{id}. The scoped assessment leaves the global verdict and CI exit code intact."
                   }
                 },
                 "additionalProperties": false,
@@ -9997,11 +10169,6 @@
                         {
                           "required": [
                             "contracts"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "consumer_operations"
                           ]
                         }
                       ]
@@ -10037,11 +10204,6 @@
                           "required": [
                             "contracts"
                           ]
-                        },
-                        {
-                          "required": [
-                            "consumer_operations"
-                          ]
                         }
                       ]
                     }
@@ -10075,11 +10237,6 @@
                         {
                           "required": [
                             "contracts"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "consumer_operations"
                           ]
                         }
                       ]
@@ -10514,7 +10671,7 @@
                       "pattern": "^(?:GET|PUT|POST|DELETE|OPTIONS|HEAD|PATCH|TRACE) \\/[^?#\\s]{0,127}$"
                     },
                     "uniqueItems": true,
-                    "description": "Optional for supplied contracts only. List 1–8 exact uppercase method plus space plus declared path identities, such as GET /items/{id}. The scoped assessment leaves the global verdict and CI exit code intact."
+                    "description": "For a supplied pair or compatible saved JSON observations. List 1–8 exact uppercase method plus space plus declared path identities, such as GET /items/{id}. The scoped assessment leaves the global verdict and CI exit code intact."
                   }
                 },
                 "additionalProperties": false,
@@ -10543,11 +10700,6 @@
                         {
                           "required": [
                             "contracts"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "consumer_operations"
                           ]
                         }
                       ]
@@ -10583,11 +10735,6 @@
                           "required": [
                             "contracts"
                           ]
-                        },
-                        {
-                          "required": [
-                            "consumer_operations"
-                          ]
                         }
                       ]
                     }
@@ -10621,11 +10768,6 @@
                         {
                           "required": [
                             "contracts"
-                          ]
-                        },
-                        {
-                          "required": [
-                            "consumer_operations"
                           ]
                         }
                       ]
@@ -11259,6 +11401,11 @@
                       "expanded"
                     ]
                   },
+                  "transfer_min_net_raw": {
+                    "description": "Evaluate an exact net inbound raw-unit threshold on the selected finalized block.",
+                    "type": "string",
+                    "pattern": "^-?(?:0|[1-9][0-9]{0,77})$"
+                  },
                   "conditions": {
                     "minItems": 1,
                     "maxItems": 8,
@@ -11639,6 +11786,11 @@
                       "compact",
                       "expanded"
                     ]
+                  },
+                  "transfer_min_net_raw": {
+                    "description": "Evaluate an exact net inbound raw-unit threshold on the selected finalized block.",
+                    "type": "string",
+                    "pattern": "^-?(?:0|[1-9][0-9]{0,77})$"
                   },
                   "conditions": {
                     "minItems": 1,
@@ -12417,6 +12569,12 @@
                     },
                     "description": "Optional 1–8 required checks over evidence already collected. Missing or unsupported facts produce unknown. Outcomes concern only the declared conditions. Omit to preserve the ordinary result."
                   },
+                  "max_release_skew_seconds": {
+                    "description": "Require existing conditions plus an acquisition-skew limit for a release assessment.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3600
+                  },
                   "api_url": {
                     "description": "Optional explicit JSON OpenAPI source for a new cross-domain identity; no link discovery. Saved observation_id freezes this URL too. source_watch_id adopts only the website; this API source seeds separately.",
                     "type": "string",
@@ -12549,23 +12707,13 @@
                 ]
               },
               "example": {
-                "url": "https://example.com/release.json",
-                "api_url": "https://example.com/openapi.json",
+                "url": "https://cdn.jsdelivr.net/gh/kirillradchenko96/fresh402@49cc82836d33b9fcf1e483148b99be0089a142a9/server.json",
                 "onchain": {
                   "chain_id": 8453,
                   "contract_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
                   "wallet_address": "0xFAC492A8D7843C9aFCCa6A1691BCCB5425ab14F3"
                 },
-                "release_label": "2",
-                "conditions": [
-                  {
-                    "id": "release_version",
-                    "fact": "website:/release",
-                    "type": "text",
-                    "operator": "equals",
-                    "with_fact": "api:version"
-                  }
-                ]
+                "release_label": "3.1.4"
               }
             }
           }
@@ -13009,6 +13157,12 @@
                     },
                     "description": "Optional 1–8 required checks over evidence already collected. Missing or unsupported facts produce unknown. Outcomes concern only the declared conditions. Omit to preserve the ordinary result."
                   },
+                  "max_release_skew_seconds": {
+                    "description": "Require existing conditions plus an acquisition-skew limit for a release assessment.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3600
+                  },
                   "api_url": {
                     "description": "Optional explicit JSON OpenAPI source for a new cross-domain identity; no link discovery. Saved observation_id freezes this URL too. source_watch_id adopts only the website; this API source seeds separately.",
                     "type": "string",
@@ -13141,23 +13295,13 @@
                 ]
               },
               "example": {
-                "url": "https://example.com/release.json",
-                "api_url": "https://example.com/openapi.json",
+                "url": "https://cdn.jsdelivr.net/gh/kirillradchenko96/fresh402@49cc82836d33b9fcf1e483148b99be0089a142a9/server.json",
                 "onchain": {
                   "chain_id": 8453,
                   "contract_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
                   "wallet_address": "0xFAC492A8D7843C9aFCCa6A1691BCCB5425ab14F3"
                 },
-                "release_label": "2",
-                "conditions": [
-                  {
-                    "id": "release_version",
-                    "fact": "website:/release",
-                    "type": "text",
-                    "operator": "equals",
-                    "with_fact": "api:version"
-                  }
-                ]
+                "release_label": "3.1.4"
               }
             }
           }
@@ -16850,7 +16994,7 @@
         "security": [],
         "responses": {
           "200": {
-            "description": "Paid REST resource URLs",
+            "description": "Paid REST resource URLs and public repository identity",
             "content": {
               "application/json": {
                 "schema": {
@@ -16858,6 +17002,9 @@
                   "properties": {
                     "version": {
                       "type": "integer"
+                    },
+                    "repository": {
+                      "type": "string"
                     },
                     "resources": {
                       "type": "array",
@@ -17409,6 +17556,69 @@
                     "type": "string"
                   }
                 }
+              },
+              "shared_reference_causes": {
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "rule": {
+                      "type": "string"
+                    },
+                    "direction": {
+                      "type": "string"
+                    },
+                    "before_declaration": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "after_declaration": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "affected_operations": {
+                      "maxItems": 160,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "use_sites": {
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "finding_ids": {
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "rule",
+                    "direction",
+                    "before_declaration",
+                    "after_declaration",
+                    "affected_operations",
+                    "use_sites",
+                    "finding_ids"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "shared_causes_omitted": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               },
               "complete": {
                 "type": "boolean"
@@ -18616,6 +18826,10 @@
       "SmartDiffResult": {
         "type": "object",
         "properties": {
+          "field_focus": {
+            "type": "object",
+            "description": "Optional normalized JSON scalar selections with before and after presence, each change status and omitted-value count."
+          },
           "change_evidence": {
             "type": "object",
             "description": "fresh402-mechanical-change-index-v1: up to20 stable change IDs and original /changes list pointers, kinds and omissions. Content identifiers are neither access capabilities nor assessed business impact."
@@ -19662,6 +19876,122 @@
                 "type": "string",
                 "pattern": "^c_[a-f0-9]{64}$"
               },
+              "activity_summary": {
+                "type": "object",
+                "properties": {
+                  "from_block": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "through_block": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "has_more": {
+                    "type": "boolean"
+                  },
+                  "coverage": {
+                    "type": "string",
+                    "enum": [
+                      "incomplete",
+                      "no_new_blocks",
+                      "completed_provider_reported_page"
+                    ]
+                  },
+                  "data_quality": {
+                    "type": "string",
+                    "const": "provider_reported_logs"
+                  },
+                  "tokens": {
+                    "minItems": 1,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "token": {
+                          "type": "string",
+                          "pattern": "^0x[a-fA-F0-9]{40}$"
+                        },
+                        "inbound_raw": {
+                          "type": "string",
+                          "pattern": "^\\d{1,81}$"
+                        },
+                        "outbound_raw": {
+                          "type": "string",
+                          "pattern": "^\\d{1,81}$"
+                        },
+                        "net_raw": {
+                          "type": "string",
+                          "pattern": "^-?\\d{1,81}$"
+                        },
+                        "self_raw": {
+                          "type": "string",
+                          "pattern": "^\\d{1,81}$"
+                        },
+                        "distinct_transfer_count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "self_transfer_count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "zero_value_count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "mint_shaped_count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "burn_shaped_count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "event_refs": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^e_[a-f0-9]{64}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "token",
+                        "inbound_raw",
+                        "outbound_raw",
+                        "net_raw",
+                        "self_raw",
+                        "distinct_transfer_count",
+                        "self_transfer_count",
+                        "zero_value_count",
+                        "mint_shaped_count",
+                        "burn_shaped_count",
+                        "event_refs"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "from_block",
+                  "through_block",
+                  "has_more",
+                  "coverage",
+                  "data_quality",
+                  "tokens"
+                ],
+                "additionalProperties": false
+              },
               "events": {
                 "maxItems": 100,
                 "type": "array",
@@ -19877,6 +20207,122 @@
               "next_cursor": {
                 "type": "string",
                 "pattern": "^c_[a-f0-9]{64}$"
+              },
+              "activity_summary": {
+                "type": "object",
+                "properties": {
+                  "from_block": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "through_block": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "has_more": {
+                    "type": "boolean"
+                  },
+                  "coverage": {
+                    "type": "string",
+                    "enum": [
+                      "incomplete",
+                      "no_new_blocks",
+                      "completed_provider_reported_page"
+                    ]
+                  },
+                  "data_quality": {
+                    "type": "string",
+                    "const": "provider_reported_logs"
+                  },
+                  "tokens": {
+                    "minItems": 1,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "token": {
+                          "type": "string",
+                          "pattern": "^0x[a-fA-F0-9]{40}$"
+                        },
+                        "inbound_raw": {
+                          "type": "string",
+                          "pattern": "^\\d{1,81}$"
+                        },
+                        "outbound_raw": {
+                          "type": "string",
+                          "pattern": "^\\d{1,81}$"
+                        },
+                        "net_raw": {
+                          "type": "string",
+                          "pattern": "^-?\\d{1,81}$"
+                        },
+                        "self_raw": {
+                          "type": "string",
+                          "pattern": "^\\d{1,81}$"
+                        },
+                        "distinct_transfer_count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "self_transfer_count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "zero_value_count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "mint_shaped_count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "burn_shaped_count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "event_refs": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^e_[a-f0-9]{64}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "token",
+                        "inbound_raw",
+                        "outbound_raw",
+                        "net_raw",
+                        "self_raw",
+                        "distinct_transfer_count",
+                        "self_transfer_count",
+                        "zero_value_count",
+                        "mint_shaped_count",
+                        "burn_shaped_count",
+                        "event_refs"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "from_block",
+                  "through_block",
+                  "has_more",
+                  "coverage",
+                  "data_quality",
+                  "tokens"
+                ],
+                "additionalProperties": false
               },
               "events": {
                 "maxItems": 100,
@@ -20503,10 +20949,76 @@
               "consistency": {
                 "type": "string",
                 "const": "not_established"
+              },
+              "record_assessment": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pass",
+                      "fail",
+                      "unknown"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "before": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string"
+                      },
+                      "pointer": {
+                        "type": "string"
+                      },
+                      "observed_at": {
+                        "type": "string"
+                      },
+                      "unit": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "pointer",
+                      "observed_at"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "after": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string"
+                      },
+                      "pointer": {
+                        "type": "string"
+                      },
+                      "observed_at": {
+                        "type": "string"
+                      },
+                      "unit": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "pointer",
+                      "observed_at"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "status",
+                  "reason"
+                ],
+                "additionalProperties": false
               }
             },
-            "additionalProperties": {},
-            "description": "Task-level result; a seeded baseline is not a comparison, and evidence does not prove deployment or causation."
+            "additionalProperties": {}
           },
           "evidence": {
             "type": "object",
@@ -20769,6 +21281,69 @@
                             "type": "string"
                           }
                         }
+                      },
+                      "shared_reference_causes": {
+                        "maxItems": 8,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "rule": {
+                              "type": "string"
+                            },
+                            "direction": {
+                              "type": "string"
+                            },
+                            "before_declaration": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "after_declaration": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "affected_operations": {
+                              "maxItems": 160,
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "use_sites": {
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "finding_ids": {
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "rule",
+                            "direction",
+                            "before_declaration",
+                            "after_declaration",
+                            "affected_operations",
+                            "use_sites",
+                            "finding_ids"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "shared_causes_omitted": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
                       },
                       "complete": {
                         "type": "boolean"
@@ -21413,8 +21988,7 @@
                 "const": "not_established"
               }
             },
-            "additionalProperties": {},
-            "description": "Task-level result; a seeded baseline is not a comparison, and evidence does not prove deployment or causation."
+            "additionalProperties": {}
           },
           "evidence": {
             "type": "object",
@@ -21677,6 +22251,69 @@
                             "type": "string"
                           }
                         }
+                      },
+                      "shared_reference_causes": {
+                        "maxItems": 8,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "rule": {
+                              "type": "string"
+                            },
+                            "direction": {
+                              "type": "string"
+                            },
+                            "before_declaration": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "after_declaration": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "affected_operations": {
+                              "maxItems": 160,
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "use_sites": {
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "finding_ids": {
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "rule",
+                            "direction",
+                            "before_declaration",
+                            "after_declaration",
+                            "affected_operations",
+                            "use_sites",
+                            "finding_ids"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "shared_causes_omitted": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
                       },
                       "complete": {
                         "type": "boolean"
@@ -22139,7 +22776,7 @@
               "incomplete_scope_mapping"
             ],
             "additionalProperties": false,
-            "description": "Assessment of the explicit method/path scope in the supplied contracts. A pass means no relevant issue was observed by the supported rules. It conveys no live API or global compatibility claim."
+            "description": "Assessment of the explicit method/path scope in the compared contracts. A pass means no relevant issue was observed by the supported rules. It conveys no live API or global compatibility claim."
           }
         },
         "required": [
@@ -22223,10 +22860,80 @@
               "consistency": {
                 "type": "string",
                 "const": "not_established"
+              },
+              "transfer_assessment": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pass",
+                      "fail",
+                      "unknown"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "coverage_incomplete",
+                      "observed_empty_set",
+                      "provider_reported_transfers"
+                    ]
+                  },
+                  "token": {
+                    "type": "string",
+                    "pattern": "^0x[a-fA-F0-9]{40}$"
+                  },
+                  "minimum_net_raw": {
+                    "type": "string"
+                  },
+                  "net_raw": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "block": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "hash": {
+                        "type": "string",
+                        "pattern": "^0x[a-f0-9]{64}$"
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "hash"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "event_refs": {
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^e_[a-f0-9]{64}$"
+                    }
+                  }
+                },
+                "required": [
+                  "status",
+                  "reason",
+                  "token",
+                  "minimum_net_raw",
+                  "net_raw",
+                  "block",
+                  "event_refs"
+                ],
+                "additionalProperties": false
               }
             },
-            "additionalProperties": {},
-            "description": "Task-level result; a seeded baseline is not a comparison, and evidence does not prove deployment or causation."
+            "additionalProperties": {}
           },
           "evidence": {
             "type": "object",
@@ -22721,10 +23428,110 @@
               "consistency": {
                 "type": "string",
                 "const": "not_established"
+              },
+              "release_assessment": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pass",
+                      "fail",
+                      "unknown"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "next_action": {
+                    "type": "string"
+                  },
+                  "maximum_skew_seconds": {
+                    "type": "number"
+                  },
+                  "actual_skew_seconds": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "acquisitions": {
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "website",
+                            "api",
+                            "base"
+                          ]
+                        },
+                        "observed_at": {
+                          "type": "string"
+                        },
+                        "pointer": {
+                          "type": "string"
+                        },
+                        "block_timestamp": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "source",
+                        "observed_at",
+                        "pointer"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "checks": {
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "pass",
+                            "fail",
+                            "unknown"
+                          ]
+                        },
+                        "pointer": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "status",
+                        "pointer"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "status",
+                  "reason",
+                  "next_action",
+                  "maximum_skew_seconds",
+                  "actual_skew_seconds",
+                  "acquisitions",
+                  "checks"
+                ],
+                "additionalProperties": false
               }
             },
-            "additionalProperties": {},
-            "description": "Task-level result; a seeded baseline is not a comparison, and evidence does not prove deployment or causation."
+            "additionalProperties": {}
           },
           "evidence": {
             "type": "object",
@@ -22987,6 +23794,69 @@
                             "type": "string"
                           }
                         }
+                      },
+                      "shared_reference_causes": {
+                        "maxItems": 8,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "rule": {
+                              "type": "string"
+                            },
+                            "direction": {
+                              "type": "string"
+                            },
+                            "before_declaration": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "after_declaration": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "affected_operations": {
+                              "maxItems": 160,
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "use_sites": {
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "finding_ids": {
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "rule",
+                            "direction",
+                            "before_declaration",
+                            "after_declaration",
+                            "affected_operations",
+                            "use_sites",
+                            "finding_ids"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "shared_causes_omitted": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
                       },
                       "complete": {
                         "type": "boolean"
@@ -23372,6 +24242,69 @@
                             "type": "string"
                           }
                         }
+                      },
+                      "shared_reference_causes": {
+                        "maxItems": 8,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "rule": {
+                              "type": "string"
+                            },
+                            "direction": {
+                              "type": "string"
+                            },
+                            "before_declaration": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "after_declaration": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "affected_operations": {
+                              "maxItems": 160,
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "use_sites": {
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "finding_ids": {
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "rule",
+                            "direction",
+                            "before_declaration",
+                            "after_declaration",
+                            "affected_operations",
+                            "use_sites",
+                            "finding_ids"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "shared_causes_omitted": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
                       },
                       "complete": {
                         "type": "boolean"

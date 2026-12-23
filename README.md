@@ -8,6 +8,8 @@ Hosted API **3.1.0**. This repository contains public documentation and source c
 
 ## Start without spending
 
+Try a credential-free quote with `node scripts/first-use-quote.mjs wallet` from this repository. Also available are `sku`, `upgrade`, and `cross`. These examples send one unsigned request. See the [input and recovery guide](docs/SERVER_WORKFLOWS.md#first-use-with-an-unpaid-quote).
+
 Read [live discovery](https://api.fresh402.com/). Discovery makes no payment. For a free persistent baseline:
 
 ```sh

@@ -118,6 +118,25 @@ Website Change Intelligence, On-chain Evidence Brief and Cross-domain Release Ev
 
 Supply one to eight conditions. Malformed conditions return an input error. A valid condition on absent, invalid or unobserved evidence yields `unknown`, including with `not_equals`. An observed false condition makes `assessment.status` `fail`. With no false conditions, unavailable evidence yields `unknown`. `pass` requires every condition to be satisfied. A failure or unknown is an ordinary delivered result under the fixed price. The existing workflow status and billing retain their semantics.
 
+### First use with an unpaid quote
+
+Run the [quote example](../scripts/first-use-quote.mjs) in Node.js 24 from this repository. The command is identical in Bash, PowerShell, and Windows cmd.
+
+```text
+node scripts/first-use-quote.mjs cross
+```
+
+Choose `wallet` ($0.020), `sku` ($0.005), `upgrade` ($0.010), or `cross` ($0.040). The script validates the expected current price, merchant, and two native USDC networks. A successful outcome is HTTP 402. The script makes one POST, rejects redirects, and has no signer, API key, trial credential, automatic replay or spending authority. Use a [fixed demo](https://fresh402.com/playground) to see an evidence result without execution. Quotes are not evidence of execution or source eligibility.
+
+| Task | Optional request field | Decision evidence |
+|---|---|---|
+| Website Change Intelligence | `record_threshold` selects a JSON array, a typed exact record key and a decimal field by relative pointer. `at_or_below` uses the current observation. `crossed_at_or_below` and `crossed_above` require a compatible prior observation. | `summary.record_assessment` includes the observed pointers, values and reason. Missing, deleted, inserted, duplicated or unit-mismatched rows can make a crossing unknown. Supply `unit_path` and `unit` together when needed. |
+| API Compatibility Review | `consumer_operations` accepts exact uppercase method/path pairs for a supplied pair or a retained unfiltered JSON contract, including `source_watch_id` adoption. | `consumer_review` retains operation-level evidence separately from the global CI verdict. A URL seed and an unavailable comparison can return unknown. A portable baseline uses the global verdict. |
+| On-chain Evidence Brief | `transfer_min_net_raw` is a signed integer string in the selected token's raw units. | `summary.transfer_assessment` links net inbound quantity to the single finalized block and observed event references. A complete empty provider-reported set has zero net flow. Incomplete evidence is unknown. |
+| Cross-domain Release Evidence | `max_release_skew_seconds` is an integer from 1 to 3600 and requires `conditions`. | `summary.release_assessment` reports a contradiction, acquisition skew, missing evidence, or the completed comparison. A first observation with matching facts stays unknown until a comparison exists. Block timestamp is separate from acquisition time. |
+
+For Cross-domain, start with exactly one of `url` or a real `source_watch_id`, `release_label`, and `onchain` containing `chain_id: 8453`, `contract_address`, and `wallet_address`. Omit `scope` with a watch ID. Continue with the returned `observation_id` and omit source overrides. The documented HTTP 400 response includes a bounded reason, field and remedy. Correct that field before obtaining a new unsigned quote. If execution has already been authorized and the result is uncertain, recover the exact original on the original host.
+
 - Website selectors start with `website:` and use an RFC 6901 pointer of at most 16 segments into the normalized JSON. Select one scalar. HTML, text, excluded fields, collections, over-precision values and legacy observations without JSON literal-integrity evidence do not supply facts. A seed can test a present value. To check change, supply compatible retained state. `compare_to` selects the original baseline or the previous observation, which is the default.
 - On-chain selectors are `base:contract_address`, `base:code_present`, `base:code_hash`, `base:implementation_slot`, `base:admin_slot`, `base:token_symbol`, `base:token_decimals`, `base:token_total_supply` and `base:wallet_balance_wei`. Code presence is boolean. Decimals, raw supply and raw wei are decimal. The others are text. Addresses and hashes require full hexadecimal values and compare case-insensitively. Only observed fields at the selected provider-finalized Base block are eligible.
 - Cross-domain accepts website and Base selectors plus `api:version` for `info.version` and `api:GET /items`-style selectors for direct method/path presence. API facts require an explicit eligible API source. Unavailable contracts or unresolved operation declarations cannot prove absence. The assessment concerns the observed facts and carries no claim of release linkage, deployment, authenticity or causation.

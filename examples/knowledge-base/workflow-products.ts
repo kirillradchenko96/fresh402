@@ -24,11 +24,17 @@ export type BaseCondition = Condition<BaseConditionFact>;
 export type CrossCondition = Condition<CrossConditionFact> | WebsiteChangeCondition |
  ({id:string;fact:CrossConditionFact;with_fact:CrossConditionFact;expected?:never} &
  ({type:'text'|'boolean';operator:'equals'|'not_equals'}|{type:'decimal';operator:'equals'|'not_equals'|'greater_than'|'less_than'}));
+/** Paths are RFC 6901 JSON Pointers. Decimal thresholds and evidence are exact strings. */
+export type RecordThreshold = {array:string; key:string; id:string|number; field:string; threshold:string;
+ mode:'at_or_below'|'crossed_at_or_below'|'crossed_above'} &
+ ({unit_path:string;unit:string}|{unit_path?:never;unit?:never});
+type ReleaseConditions = {conditions?:CrossCondition[];max_release_skew_seconds?:never} |
+ {conditions:[CrossCondition,...CrossCondition[]];max_release_skew_seconds:number};
 export interface ServerWorkflowInputs {
- website_change_intelligence:((Selection&Comparison)|PortableSelection)&RecordIdentity&{detail?:'compact'|'expanded';export_snapshot?:boolean;conditions?:WebsiteCondition[]};
- api_compatibility_review:({contracts:{before:string;after:string};url?:never;source_watch_id?:never;observation_id?:never;baseline_snapshot?:never;compare_to?:'previous';export_snapshot?:false;consumer_operations?:ConsumerOperation[]}|((Selection&Comparison)|PortableSelection)&{contracts?:never;consumer_operations?:never;export_snapshot?:boolean})&{detail?:'compact'|'expanded'};
- onchain_evidence_brief:WorkflowChainSelection&{previous_contract_snapshot?:string;detail?:'compact'|'expanded';conditions?:BaseCondition[]};
- cross_domain_release_evidence:Comparison&RecordIdentity&{release_label:string;conditions?:CrossCondition[]}&({url:string;source_watch_id?:never;scope?:WorkflowScope;api_url?:string;onchain:WorkflowChainSelection;observation_id?:never}|{source_watch_id:string;url?:never;scope?:never;api_url?:string;onchain:WorkflowChainSelection;observation_id?:never}|{observation_id:string;url?:never;source_watch_id?:never;scope?:never;api_url?:never;onchain?:never});
+ website_change_intelligence:((Selection&Comparison)|PortableSelection)&RecordIdentity&{detail?:'compact'|'expanded';export_snapshot?:boolean;conditions?:WebsiteCondition[];record_threshold?:RecordThreshold};
+ api_compatibility_review:({contracts:{before:string;after:string};url?:never;source_watch_id?:never;observation_id?:never;baseline_snapshot?:never;compare_to?:'previous';export_snapshot?:false;consumer_operations?:ConsumerOperation[]}|Selection&Comparison&{contracts?:never;consumer_operations?:ConsumerOperation[];export_snapshot?:boolean}|PortableSelection&{contracts?:never;consumer_operations?:never;export_snapshot?:boolean})&{detail?:'compact'|'expanded'};
+ onchain_evidence_brief:WorkflowChainSelection&{previous_contract_snapshot?:string;detail?:'compact'|'expanded';conditions?:BaseCondition[];transfer_min_net_raw?:string};
+ cross_domain_release_evidence:Comparison&RecordIdentity&{release_label:string}&ReleaseConditions&({url:string;source_watch_id?:never;scope?:WorkflowScope;api_url?:string;onchain:WorkflowChainSelection;observation_id?:never}|{source_watch_id:string;url?:never;scope?:never;api_url?:string;onchain:WorkflowChainSelection;observation_id?:never}|{observation_id:string;url?:never;source_watch_id?:never;scope?:never;api_url?:never;onchain?:never});
 }
 export type DecisionStatus = 'pass'|'fail'|'unknown';
 interface DecisionValue {value:string|boolean;source:{provenance_pointer:string;observed_at:string;source_pointer?:string;evidence_pointer?:string;sha256?:string}}

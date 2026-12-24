@@ -8,6 +8,57 @@ const proof=(c:any)=>({x402Version:2,resource:c.resource,accepted:c.accepts[0],e
 const temporary=()=>{const dir=mkdtempSync(join(tmpdir(),'fresh402-efficiency-'));return{dir,file:join(dir,'budget.sqlite'),close(){assert.ok(resolve(dir).startsWith(resolve(tmpdir(),'fresh402-efficiency-')));rmSync(dir,{recursive:true,force:true});}};};
 const spend=(id:string,amountAtomic=10000)=>({id:'sdk-operation-'+id.padStart(5,'0'),service:'fresh402_check',amountAtomic});
 
+test('bounded wallet session pins exact quote, service path, expiry and durable cumulative budget',async()=>{
+ const t=temporary(),start=Date.UTC(2026,10,24),expiresAtMs=start+600_000;
+ let now=start,signatures=0;
+ const sessionPolicy={...policy,session:{maximumAtomic:5000,expiresAtMs,services:{
+  fresh402_check:{path:'/v1/check',amountAtomic:5000},
+  fresh402_extract:{path:'/v2/extract',amountAtomic:10000},
+ }}};
+ const sessionQuote=()=>{const q=quote();return {...q,accepts:[{...q.accepts[0],extra:{name:'USD Coin',version:'2'}}]};};
+ const signer=async(q:any)=>{
+  signatures++;
+  return {...proof(q),payload:{authorization:{to:recipient,value:q.accepts[0].amount,validAfter:String(Math.floor(now/1000)-1),validBefore:String(Math.floor(now/1000)+120)}}};
+ };
+ let guard=new BudgetGuard(t.file,sessionPolicy,()=>now);
+ const attempt=(id:string,q=sessionQuote(),path=resource)=>guard.signOnce({id:spend(id).id,service:'fresh402_check'},q,path,signer,async()=>{});
+ try {
+  const cheaper=sessionQuote();
+  cheaper.accepts[0].amount='4999';
+  await assert.rejects(attempt('cheap',cheaper),/exact owner resource and price/);
+  const wrongPath=sessionQuote();
+  wrongPath.resource.url=origin+'/v2/extract';
+  await assert.rejects(attempt('path',wrongPath,wrongPath.resource.url),/exact owner resource and price/);
+  assert.equal(signatures,0);
+  await attempt('first');
+  guard.close();
+  guard=new BudgetGuard(t.file,sessionPolicy,()=>now);
+  await assert.rejects(attempt('first'),/Original operation/);
+  await assert.rejects(attempt('second'),/session budget exhausted/);
+  now=expiresAtMs-1000;
+  await assert.rejects(attempt('near-expiry'),/validity exceeds/);
+  now=expiresAtMs;
+  assert.throws(()=>guard.reserve(spend('expired',5000)),/session expired/);
+  assert.deepEqual({...guard.totals()},{reservations:1,reserved_atomic:5000});
+  assert.equal(signatures,1);
+ }finally{guard.close();t.close();}
+});
+
+test('local reservation delay cannot allow signing after the approved quote window closes',async()=>{
+ const t=temporary(),start=Date.UTC(2026,10,24),times=[start,start,start+301_000];
+ const g=new BudgetGuard(t.file,{...policy,session:{maximumAtomic:5000,expiresAtMs:start+600_000,services:{
+  fresh402_check:{path:'/v1/check',amountAtomic:5000},
+  fresh402_extract:{path:'/v2/extract',amountAtomic:10000},
+ }}},()=>times.shift()??start+301_000);
+ const q=quote(),challenge={...q,accepts:[{...q.accepts[0],extra:{name:'USD Coin',version:'2'}}]};
+ let signs=0;
+ try{
+  await assert.rejects(g.signOnce({id:spend('delayed').id,service:'fresh402_check'},challenge,resource,async()=>{signs++;return proof(challenge);},async()=>{}),/expiry after reservation/);
+  assert.equal(signs,0);
+  assert.equal(g.totals().reserved_atomic,5000);
+ }finally{g.close();t.close();}
+});
+
 test('cumulative reservations survive restart and unknown signing outcomes',async()=>{
  const t=temporary();try{let g=new BudgetGuard(t.file,policy);let signs=0;await assert.rejects(g.signOnce({id:spend('1').id,service:'fresh402_check'},quote(),resource,async()=>{signs++;throw Error('wallet connection lost');},async()=>{}),/wallet/);g.close();g=new BudgetGuard(t.file,policy);await assert.rejects(g.signOnce({id:spend('1').id,service:'fresh402_check'},quote(),resource,async c=>{signs++;return proof(c);},async()=>{}),/Original operation/);assert.equal(signs,1);assert.equal(g.totals().reserved_atomic,5000);g.close();}finally{t.close();}
 });

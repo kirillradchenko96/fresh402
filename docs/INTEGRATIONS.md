@@ -20,7 +20,7 @@ For an explicit free Register demonstration append `--register-example`. It uses
 
 For a useful zero-payment result, fetch `https://api.fresh402.com/v4/demos/api-compatibility` or `/v4/demos/website-change`. These are fixed fixtures evaluated by production comparators, not live observations. Check `/v1/check/evaluation-eligibility` before an explicit walletless evaluation; exhaustion is terminal for the approved allowance, never permission to pay.
 
-These three JavaScript adapters and CrewAI were tested against live production discovery, retained Register, unpaid challenges and fixture demos, without inference or financial execution. This is interoperability QA, not organic adoption or demonstrated model reasoning quality.
+The OpenAI Agents SDK, LangChain MCP adapter, Vercel AI SDK, CrewAI and the official MCP client each discovered all 12 tools and obtained unpaid typed Extract and supplied-contract API Review quotes. The LangGraph StateGraph exercised the same request identity through simulated response loss and restart on REST and MCP. These runs used no model inference or financial execution. [Node SDK installation and recovery](SDK_PACKAGE.md).
 
 ## Paid execution and recovery
 

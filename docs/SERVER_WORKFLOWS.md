@@ -143,9 +143,9 @@ For Cross-domain, start with exactly one of `url` or a real `source_watch_id`, `
 
 ```json
 {
-  "url": "https://registry.npmjs.org/fresh402-sdk/0.7.1-rc.1",
+  "url": "https://registry.npmjs.org/fresh402-sdk/0.7.2",
   "conditions": [
-    {"id": "expected_version", "fact": "website:/version", "type": "text", "operator": "equals", "expected": "0.7.1-rc.1"}
+    {"id": "expected_version", "fact": "website:/version", "type": "text", "operator": "equals", "expected": "0.7.2"}
   ]
 }
 ```

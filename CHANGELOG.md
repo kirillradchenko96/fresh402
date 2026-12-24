@@ -1,3 +1,10 @@
+# Fresh402 SDK 0.7.2
+
+- Standard installation selects the stable MIT Node.js client. ESM and CommonJS expose the same root and workflows modules, with TypeScript declarations and zero runtime dependencies.
+- Restore request cancellation, isolated payment terms, bounded payment sessions and all four workflow bindings. Match streamed MCP responses by request ID.
+- Keep original x402 recovery on its original origin, network, transport resource and input. A recovered prepaid operation can release only its own local reservation after an authoritative zero charge or balance denial.
+- Preserve the hosted API version, tool identities and tariffs. See the [upgrade guide](docs/SDK_PACKAGE.md#upgrading-from-a-prerelease) and [verified package identity](docs/SDK_RELEASE.json).
+
 # 3.1.0 — Server-executed workflows
 
 Four separately billed bounded workflows complement the seven paid primitives and free Register. Eligible prepaid uses exact tariff 5; original prices, accepted package terms, customer identities and recovery remain intact. SDK 0.5.0-rc.1 adds public workflow contracts and original-operation recovery. Current server-workflow measurements are distinct from historical client-orchestrated trials. No new settlement claim is implied by metadata or synthetic tests.

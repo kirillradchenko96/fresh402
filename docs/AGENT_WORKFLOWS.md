@@ -34,7 +34,7 @@ Register is always free within admission limits. Eligible machine-trial Check co
 Use Node.js 24+ and the published package. This first step reads discovery and one unsigned quote; it performs no Register, target fetch or paid execution.
 
 ```sh
-npm install fresh402-sdk@0.5.0-rc.1
+npm install fresh402-sdk
 ```
 
 ```js

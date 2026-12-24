@@ -1,11 +1,12 @@
 import {SERVER_WORKFLOWS,isServerWorkflow} from '../knowledge-base/workflow-products.ts';
-import {DatabaseSync} from 'node:sqlite';
+import type {DatabaseSync} from 'node:sqlite';
 import {createHash,randomBytes,randomUUID,createCipheriv,createDecipheriv} from 'node:crypto';
 import {existsSync,realpathSync,lstatSync,openSync,closeSync,chmodSync} from 'node:fs';
 import {isAbsolute,dirname,join} from 'node:path';
 import {PrepaidClient,type PrepaidRequest} from '../knowledge-base/prepaid.ts';
 import {ApiError} from '../knowledge-base/client.ts';
 import type {AgentInvocation} from './agent-tools.ts';
+import {openDurableDatabase} from './durable-store.ts';
 type Json=Record<string,any>;
 export type CreditService=PrepaidRequest['service'];
 export interface CreditSessionPolicy{
@@ -31,8 +32,8 @@ export class CreditSession{
   if(!/^fp_[a-f0-9]{64}$/.test(options.credential)||options.encryptionKey.length!==32)throw Error('Credential and private 32-byte storage key required');
   if(!isAbsolute(file))throw Error('Private absolute store path outside Git required');const parent=realpathSync(dirname(file));for(let p=parent;;p=dirname(p)){if(existsSync(join(p,'.git')))throw Error('Keep session state outside Git');if(dirname(p)===p)break;}if(existsSync(file)&&lstatSync(file).isSymbolicLink())throw Error('Session DB cannot be a symlink');
   try{closeSync(openSync(file,'ax',0o600));}catch(e){if((e as NodeJS.ErrnoException).code!=='EEXIST')throw e;}
-  this.#policy=structuredClone(policy);this.#key=Buffer.from(options.encryptionKey);this.#credential=options.credential;this.#stagingToken=options.stagingToken;this.#now=options.now??Date.now;this.#db=new DatabaseSync(file);
-  this.#db.exec('PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS credit_policy(id INTEGER PRIMARY KEY CHECK(id=1),digest TEXT NOT NULL,key_check TEXT NOT NULL,disabled INTEGER NOT NULL DEFAULT 0,last_ms INTEGER NOT NULL DEFAULT 0); CREATE TABLE IF NOT EXISTS credit_calls(id TEXT PRIMARY KEY,request_hash TEXT NOT NULL,cost INTEGER NOT NULL,day TEXT NOT NULL,month TEXT NOT NULL,owner TEXT,lease_ms INTEGER NOT NULL,sealed BLOB NOT NULL);');
+  this.#policy=structuredClone(policy);this.#key=Buffer.from(options.encryptionKey);this.#credential=options.credential;this.#stagingToken=options.stagingToken;this.#now=options.now??Date.now;this.#db=openDurableDatabase(file);
+  this.#db.exec('CREATE TABLE IF NOT EXISTS credit_policy(id INTEGER PRIMARY KEY CHECK(id=1),digest TEXT NOT NULL,key_check TEXT NOT NULL,disabled INTEGER NOT NULL DEFAULT 0,last_ms INTEGER NOT NULL DEFAULT 0); CREATE TABLE IF NOT EXISTS credit_calls(id TEXT PRIMARY KEY,request_hash TEXT NOT NULL,cost INTEGER NOT NULL,day TEXT NOT NULL,month TEXT NOT NULL,owner TEXT,lease_ms INTEGER NOT NULL,sealed BLOB NOT NULL);');
   this.#db.prepare('INSERT OR IGNORE INTO credit_policy(id,digest,key_check) VALUES(1,?,?)').run(digest(policy),digest(this.#key.toString('hex')));
   const pinned=this.#db.prepare('SELECT digest,key_check FROM credit_policy WHERE id=1').get() as any;if(pinned.digest!==digest(policy)||pinned.key_check!==digest(this.#key.toString('hex'))){this.close();throw Error('Original session policy/storage key differs; never reset unresolved operations');}
   for(const p of [file,file+'-wal',file+'-shm'])if(existsSync(p))chmodSync(p,0o600);

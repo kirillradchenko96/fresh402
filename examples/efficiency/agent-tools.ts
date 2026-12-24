@@ -1,7 +1,8 @@
+import {SERVER_WORKFLOWS} from '../knowledge-base/workflow-products.ts';
 import {Fresh402Client,ApiError,PaymentRequired,PendingPayment} from '../knowledge-base/client.ts';
 import {PendingPrepaid} from '../knowledge-base/prepaid.ts';
 type Json=Record<string,any>;
-const supported=new Set(['register','check','extract','smart_diff','openapi_contract_diff','contract_watch','wallet_watch','token_facts'].map(s=>'fresh402_'+s));
+const supported=new Set([...SERVER_WORKFLOWS,'register','check','extract','smart_diff','openapi_contract_diff','contract_watch','wallet_watch','token_facts'].map(s=>'fresh402_'+s));
 const publicErrors=new Set(['invalid_input','invalid_watch','watch_not_found','prepaid_result_expired','rate_limited','rate_limit_exceeded','insufficient_credits','prepaid_insufficient_credits']);
 export type AgentInvocation={tool:string;input:Json;callId:string};
 export type AgentToolOptions={

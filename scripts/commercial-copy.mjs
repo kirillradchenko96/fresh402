@@ -12,7 +12,7 @@ const rules=[
 export function copyFindings(text,{historical=false}={}){
  const findings=rules.filter(([,r])=>r.test(text)).map(([code])=>code);
  if(!historical&&/\b(?:current API [\d.]+ has eight tools|production [\d.]+ (?:exposes|advertises) seven paid|Fresh402 exposes free Register plus seven paid|Expected:\s*eight tool identities)/i.test(text))findings.push('stale_inventory');
- if(/npm (?:install|i) fresh402-sdk(?:@(?:latest|0\.[0-4][\w.-]*))?(?=\s|$)/m.test(text))findings.push('stale_sdk_install');
+ if(/npm (?:install|i) fresh402-sdk@0\.[0-4][\w.-]*(?=\s|`|$)/m.test(text))findings.push('stale_sdk_install');
  if(!historical&&/clipped to November 29|retain their earlier November 14|same all-seven-tools Starter|Both cover all seven tools|Versioned future all-service package terms/i.test(text))findings.push('stale_onboarding');
  return [...new Set(findings)];
 }

@@ -1,29 +1,32 @@
 {
   "name": "fresh402-sdk",
-  "version": "0.7.1-rc.1",
+  "version": "0.7.2",
   "source_sdk_version": "0.3.6",
   "license": "MIT",
   "scope": "MIT public client files and accompanying package documentation only",
-  "integrity": "sha512-JEyz6T3qLOlCVIPoi80PUb1wBArAMv7Mgan80ZdWOVRq4lNOPMyxpesAR2GSTKoMDovgAI5P6oKNz2hODeR4dQ==",
-  "tarball_sha256": "ef2a9139adca289c172dc8e23087ed571f5fa73ff05d71285617f75351683122",
+  "integrity": "sha512-vv/4ZKwelM0RngOlwrSmMoJh+HfUCH6aoN7ZwWO01Cg2TOx3O7cm0ho0+D+EJuGP8sRLTFNSXri65ZEHtF8bLQ==",
+  "tarball_sha256": "3514a129471ccabd6b0645a2aa1033842f51ea6598a194603c50789da026eaeb",
   "registry": "https://registry.npmjs.org/",
   "node": ">=24",
-  "format": "ESM",
+  "format": "ESM and CommonJS",
   "exports": [
     ".",
     "./workflows"
   ],
   "runtime_dependencies": 0,
+  "compressed_bytes": 43859,
   "clean_public_registry_install": true,
-  "dist_tag": "next",
+  "dist_tag": "latest",
   "dist_tags_at_verification": {
-    "latest": "0.4.0-rc.1",
-    "next": "0.7.1-rc.1"
+    "latest": "0.7.2",
+    "next": "0.7.2-rc.1"
   },
-  "verified_at": "2026-12-18T02:58:42.540Z",
+  "verified_at": "2026-12-24T00:39:23.511Z",
   "public_registry_acceptance": {
     "clean_install": true,
     "discovery_tools": 12,
+    "rest_quotes": 11,
+    "mcp_quotes": 11,
     "workflow_quotes": [
       {
         "id": "website-change-intelligence",

@@ -1,6 +1,7 @@
 import {isServerWorkflow,serverWorkflowPrepaidPath,SERVER_WORKFLOWS,type ServerWorkflow} from './workflow-products.ts';
 import { randomUUID } from 'node:crypto';
 import { ApiError } from './client.ts';
+import {readServiceResponse,serviceEndpoint,serviceErrorCode} from './transport.ts';
 type Json=Record<string,any>;
 export type PrepaidRequest={key:string;service:'check'|'extract'|'smart_diff'|'openapi_diff'|'contract_watch'|'wallet_watch'|'token_facts'|ServerWorkflow;input:Json;cost:number;tariffVersion?:1|2|3|4|5;termsDigest?:string;state:'pending'|'completed'|'released';result?:Json};
 export class PendingPrepaid extends Error {declare operation:PrepaidRequest;constructor(operation:PrepaidRequest){super('Prepaid outcome uncertain. Recover the ORIGINAL idempotency key.');Object.defineProperty(this,'operation',{value:operation,enumerable:false});}}
@@ -12,6 +13,7 @@ const paths:Record<PrepaidRequest['service'],string>={...Object.fromEntries(SERV
 /** REST/MCP prepaid-only: this client has no signer or payment submission path. */
 export class PrepaidClient {
  transport:'rest'|'mcp';base:string;budget:number;reserved=0;timeout:number;tariffVersion:1|2|3;persist:(op:PrepaidRequest)=>Promise<void>;declare credential:string;declare stagingToken?:string;specialized=false;private blockchainQuotes=new Set<string>();private workflowQuotes=new Map<ServerWorkflow,{cost:number;terms_digest:string}>();
+ #pendingReservations=new Map<string,number>();
  constructor(base:string,credential:string,options:{transport?:'rest'|'mcp';maxCredits:number;persist:(op:PrepaidRequest)=>Promise<void>;stagingToken?:string;timeoutMs?:number;restoredCredits?:number;tariffVersion?:1|2|3}){
   const u=new URL(base);if(u.username||u.password||u.search||u.hash||u.pathname!=='/'||!(u.protocol==='https:'||u.protocol==='http:'&&['127.0.0.1','localhost'].includes(u.hostname)))throw new Error('Use an HTTPS origin or local loopback');
   if(!/^fp_[a-f0-9]{64}$/.test(credential)||!Number.isSafeInteger(options.maxCredits)||options.maxCredits<0||typeof options.persist!=='function')throw new Error('Credential, integer credit cap and private persistence are required');
@@ -23,10 +25,12 @@ export class PrepaidClient {
  async request(path:string,input?:Json,key?:string,authorization?:{version:number;maximum:number}){
   const service=(Object.entries(paths) as Array<[PrepaidRequest['service'],string]>).find(([,p])=>p===path)?.[0],mcp=this.transport==='mcp'&&service&&input!==undefined;
   const payload=mcp?{jsonrpc:'2.0',id:randomUUID(),method:'tools/call',params:{name:service==='openapi_diff'?'fresh402_openapi_contract_diff':'fresh402_'+service,arguments:input,_meta:{'fresh402/prepaid':{idempotency_key:key,tariff_version:authorization?.version,max_credits:authorization?.maximum}}}}:input;
-  const r=await fetch(this.base+(mcp?'/mcp':path),{method:input===undefined?'GET':'POST',redirect:'error',headers:{accept:'application/json, text/event-stream','x-fresh402-api-key':this.credential,...(this.stagingToken?{authorization:'Bearer '+this.stagingToken}:{}),...(input===undefined?{}:{'content-type':'application/json'}),...(key?{'idempotency-key':key}:{}),...(authorization&&authorization.version>=2?{'x-fresh402-tariff-version':String(authorization!.version),'x-fresh402-max-credits':String(authorization.maximum)}:{})},...(input===undefined?{}:{body:JSON.stringify(payload)}),signal:AbortSignal.timeout(this.timeout)});
-  if(!r.body)throw new Error('Empty service response');const reader=r.body.getReader(),parts:Uint8Array[]=[];let size=0;try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>1000000)throw new Error('Response too large');parts.push(value);}}catch(e){await reader.cancel().catch(()=>{});throw e;}finally{reader.releaseLock();}
-  const text=Buffer.concat(parts).toString('utf8'),event=mcp?text.split(/\r?\n/).find(l=>l.startsWith('data:')):undefined,json=JSON.parse(event?event.slice(5):text);
-  if(mcp&&r.ok){if(json.error)throw new ApiError('mcp_protocol_error',400);const result=json.result,data=result?.structuredContent,meta=result?._meta?.['fresh402/prepaid'];if(!data)throw new Error('Missing MCP result');const headers=new Headers({'content-type':'application/json'});if(meta?.durable&&meta.access_method==='prepaid'&&Number.isSafeInteger(meta.credits)&&meta.credits>=0){headers.set('x-fresh402-access','prepaid');headers.set('x-fresh402-credits',String(meta.credits));}return{response:new Response(null,{status:result.isError?(Number.isInteger(data.status)?data.status:503):200,headers}),json:data};}
+  const signal=AbortSignal.timeout(this.timeout),endpoint=serviceEndpoint(this.base,mcp?'/mcp':path);
+  const r=await fetch(endpoint,{method:input===undefined?'GET':'POST',redirect:'error',headers:{accept:'application/json, text/event-stream','x-fresh402-api-key':this.credential,...(this.stagingToken?{authorization:'Bearer '+this.stagingToken}:{}),...(input===undefined?{}:{'content-type':'application/json'}),...(key?{'idempotency-key':key}:{}),...(authorization&&authorization.version>=2?{'x-fresh402-tariff-version':String(authorization.version),'x-fresh402-max-credits':String(authorization.maximum)}:{})},...(input===undefined?{}:{body:JSON.stringify(payload)}),signal});
+  let json:Json;
+  try{json=await readServiceResponse(r,mcp?payload?.id:undefined);}
+  catch{signal.throwIfAborted();if(r.ok)throw new ApiError('invalid_service_response',502);json={};}
+  if(mcp&&r.ok){if(json?.error)throw new ApiError('mcp_protocol_error',400);const result=json?.result,data=result?.structuredContent,meta=result?._meta?.['fresh402/prepaid'];if(!data)throw new Error('Missing MCP result');const headers=new Headers({'content-type':'application/json'});if(meta?.durable===true&&meta.access_method==='prepaid'&&Number.isSafeInteger(meta.credits)&&meta.credits>=0){headers.set('x-fresh402-access','prepaid');headers.set('x-fresh402-credits',String(meta.credits));}return{response:new Response(null,{status:result.isError?(Number.isInteger(data.status)&&data.status>=400&&data.status<=599?data.status:503):200,headers}),json:data};}
   return{response:r,json};
  }
  async balance(){const {response,json}=await this.request('/v2/prepaid/balance');if(!response.ok)throw new ApiError(json.error??'prepaid_error',response.status);if(json.access_method!=='prepaid'||!Number.isSafeInteger(json.available)||json.available<0||!Number.isSafeInteger(json.reserved)||json.reserved<0)throw new Error('Invalid balance response');return json;}
@@ -37,7 +41,8 @@ export class PrepaidClient {
  async execute(service:PrepaidRequest['service'],input:Json){
   const quoted=this.quote(service),charge=quoted.maximum_credits;if(this.reserved+charge>this.budget)throw new ApiError('client_credit_budget_exceeded',402);
   const op:PrepaidRequest={key:randomUUID(),service,input:structuredClone(input),cost:charge,...(quoted.tariff_version>=2?{tariffVersion:quoted.tariff_version as 2|3|4|5}:{}),...(isServerWorkflow(service)?{termsDigest:this.workflowQuotes.get(service)!.terms_digest}:{}),state:'pending'};this.reserved+=charge;
-  try{await this.persist(op);}catch(e){this.reserved-=charge;throw e;}
+  this.#pendingReservations.set(op.key,charge);
+  try{await this.persist(structuredClone(op));}catch(e){this.#pendingReservations.delete(op.key);this.reserved-=charge;throw e;}
   return this.recover(op);
  }
  async recover(op:PrepaidRequest){
@@ -46,9 +51,25 @@ export class PrepaidClient {
   const durable=r.response.headers.get('x-fresh402-access')==='prepaid',charged=r.response.headers.get('x-fresh402-credits');
   // Retention expiry is terminal, not an uncertain settlement or a refund.
   // Preserve the original operation and conservative local budget unchanged.
-  if(r.response.status===410&&r.json.error==='prepaid_result_expired')throw new ApiError(r.json.error,410);
-  if(r.response.ok){if(!durable||charged!==String(op.cost))throw new PendingPrepaid(op);op.state='completed';op.result=r.json;await this.persist(op);return r.json;}
-  if(durable&&charged==='0'||r.response.status<500&&![409,410].includes(r.response.status)){if(op.state==='pending')this.reserved=Math.max(0,this.reserved-op.cost);op.state='released';await this.persist(op);throw new ApiError(r.json.error??'prepaid_error',r.response.status);}
+  if(r.response.status===410&&r.json?.error==='prepaid_result_expired')throw new ApiError(r.json.error,410);
+  if(r.response.ok){
+   if(!durable||charged!==String(op.cost))throw new PendingPrepaid(op);
+   const completed={...op,state:'completed' as const,result:r.json};
+   try{await this.persist(structuredClone(completed));}catch{throw new PendingPrepaid(op);}
+   this.#pendingReservations.delete(op.key);Object.assign(op,completed);return r.json;
+  }
+  const creditDenied=r.response.status===402&&['insufficient_credits','eligible_credits_exhausted'].includes(r.json?.error);
+  if(durable&&charged==='0'||creditDenied){
+   const released={...op,state:'released' as const};
+   try{await this.persist(structuredClone(released));}catch{throw new PendingPrepaid(op);}
+   const localReservation=this.#pendingReservations.get(op.key);
+   if(localReservation!==undefined){this.#pendingReservations.delete(op.key);this.reserved-=localReservation;}
+   Object.assign(op,released);
+   throw new ApiError(serviceErrorCode(r.json?.error,'prepaid_error'),r.response.status);
+  }
+  // An ordinary denial can happen before replay lookup, including after key rotation.
+  // Release only a durable zero charge or a balance denial after original lookup.
+  if(r.response.status<500&&![409,410,429].includes(r.response.status))throw new ApiError(serviceErrorCode(r.json?.error,'prepaid_error'),r.response.status);
   throw new PendingPrepaid(op);
  }
 }

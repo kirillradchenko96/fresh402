@@ -52,4 +52,7 @@ jobs:
           node --input-type=module -e 'import fs from "node:fs";const p=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/fresh402-sdk/package.json"));if(p.name!=="fresh402-sdk"||p.license!=="MIT"||process.env.RELEASE_TAG!=="sdk-v"+p.version||p.scripts||p.dependencies)throw Error("Unreviewed package identity or permissions");'
       - name: Stage only; owner must approve promotion with npm 2FA
         shell: bash
-        run: npm stage publish "$RUNNER_TEMP"/fresh402-sdk/fresh402-sdk-*.tgz --tag next --access public --ignore-scripts --registry=https://registry.npmjs.org/
+        run: |
+          set -euo pipefail
+          channel="$(node -p 'const s=require("./release.json").sdk; const tag=s.recommended.includes("-") ? "next" : "latest"; if (s.channel!==tag || s.prerelease!==(tag==="next")) throw Error("Unreviewed release channel"); tag')"
+          npm stage publish "$RUNNER_TEMP"/fresh402-sdk/fresh402-sdk-*.tgz --tag "$channel" --access public --ignore-scripts --registry=https://registry.npmjs.org/

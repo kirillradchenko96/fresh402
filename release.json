@@ -6,12 +6,12 @@
   "tool_catalog_revision": "12-tools-evidence-provenance-v1-website-coverage-v1-openapi-rules5-decisions1",
   "registry_metadata_version": "3.1.4",
   "sdk": {
-    "recommended": "0.7.1-rc.1",
-    "channel": "next",
-    "prerelease": true,
+    "recommended": "0.7.2",
+    "channel": "latest",
+    "prerelease": false,
     "source_compatibility_version": "0.3.6",
     "node": ">=24",
-    "module": "ESM"
+    "module": "ESM and CommonJS"
   },
   "baseline_continuity": {
     "input": "source_watch_id",

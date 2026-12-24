@@ -24,6 +24,8 @@ The OpenAI Agents SDK, LangChain MCP adapter, Vercel AI SDK, CrewAI and the offi
 
 ## Paid execution and recovery
 
+Connect Fresh402 MCP for schemas and service results. Applications that already use Coinbase Wallet MCP can configure it as a separate server for catalog search and approved HTTP x402 payments. Its supported modes and recovery steps are described separately. [Coinbase Wallet MCP guide](COINBASE_WALLET_MCP.md).
+
 MCP support alone does **not** implement x402/MPP. Seven primitives and four workflows remain paid unless an explicitly supported free entitlement applies. Read root `/` and the exact tool schema for current prices, networks and availability. Use the methods and networks advertised by the exact live quote. Solana x402 availability does not imply support for every MPP client or profile.
 
 Use a separate application-owned payment boundary. Allow only the selected tool/input and a finite amount or credit ceiling. For existing eligible prepaid credentials, use the tested [PrepaidClient original-operation example](SDK_PACKAGE.md#complete-server-workflow-example), including its private durable persistence callback, authenticated tariff quote and exact original recovery. An ordinary framework MCP connection does not grant or upgrade prepaid rights.

@@ -27,9 +27,9 @@
     "canonical_origin": "https://api.fresh402.com",
     "legacy_origin": "https://fresh402.kirilllabs.workers.dev",
     "documentation_url": "https://github.com/kirillradchenko96/fresh402",
-    "source_commit": "6d8252f8f7f694aee01d8de941773a3352eff5c3",
-    "worker_version": "6aa9ab9e-d5b4-4ba0-95c5-f067b57fbde1",
-    "build_timestamp": "2026-12-23T19:30:45.601589Z",
+    "source_commit": "52ffa2e91a6fcf12ecabfafac264de89f2a91f1f",
+    "worker_version": "63634efb-27ad-48d5-b0e5-09c0a923ff30",
+    "build_timestamp": "2026-12-24T00:50:33.319692Z",
     "capability_policy": "Live feature flags and exact unpaid requirements are authoritative; the release definition does not enable a payment method or grant capacity."
   },
   "x-payment-networks": [
